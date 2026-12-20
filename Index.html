@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四丁彥澄＿每週行為檢核與計分表</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            paper: '#FFFFFF',
+            ink: '#4A443F',
+            softink: '#7D746D',
+            matcha: '#8DB596',
+            matchaLight: '#E8F2EA',
+            sky: '#8AB8D0',
+            skyLight: '#E6F2F8',
+            butter: '#F4D58D',
+            butterLight: '#FDF6E3',
+            coral: '#E07A5F',
+            coralLight: '#FCECE8',
+            charcoal: '#3D3A37',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #4A443F;
+      background-image: radial-gradient(#E5DDD3 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Custom scrollbar for horizontal table scrolling */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #F0EAE1;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #CBBFAB;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B5A690;
+    }
+    /* Button tactile transition */
+    .check-btn {
+      transition: all 0.16s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .check-btn:active {
+      transform: scale(0.96);
+    }
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -8px); }
+    }
+    .toast-anim {
+      animation: slideUpFade 2.6s ease forwards;
+    }
+    /* Read-only mode lock styles for parent view */
+    body.is-readonly .check-btn,
+    body.is-readonly input[type="checkbox"],
+    body.is-readonly .day-date-input {
+      pointer-events: none !important;
+      cursor: default !important;
+    }
+    body.is-readonly .teacher-only-btn {
+      display: none !important;
+    }
+    body.is-readonly #weekTitle {
+      background-color: #F4EFE7;
+      border-color: #E5DDD3;
+      color: #6E655E;
+      cursor: default;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 md:p-6">
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto space-y-4">
+
+    <!-- Parent Read-Only Mode Banner (hidden in teacher edit mode) -->
+    <div id="readOnlyBanner" class="hidden bg-skyLight border-2 border-sky/60 rounded-3xl px-4 py-3 sm:px-6 sm:py-3.5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 text-center sm:text-left">
+        <span class="flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-white border border-sky/50 text-lg shadow-xs">👀</span>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-[#2F6482]">
+            家長唯讀檢視模式（僅供查看，無法修改分數）
+          </div>
+          <div class="text-xs text-[#557B91]">
+            滑動瀏覽本週與每日各節表現時不會誤觸修改任何紀錄。
+          </div>
+        </div>
+      </div>
+      <button
+        id="exitPreviewBtn"
+        type="button"
+        class="hidden check-btn flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white hover:bg-cream text-[#2F6482] border border-sky/50 text-xs font-bold shadow-xs cursor-pointer"
+        style="pointer-events: auto !important;"
+      >
+        <span>✏️</span>
+        <span>返回老師編輯模式</span>
+      </button>
+    </div>
+
+    <!-- Header & Toolbar Card -->
+    <header class="bg-paper rounded-3xl shadow-sm border border-[#EAE2D6] p-4 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Title & Subtitle -->
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-butterLight text-[#9A6B16] text-xs font-bold tracking-wide">
+            <span>✏️ 每週行為檢核與計分表</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-ink tracking-wide">
+            四丁 彥澄 <span class="text-base sm:text-lg font-medium text-softink">｜互動計分板</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-softink">
+            點擊項目即可切換得分狀態，系統會自動計算當日總分與對應的獎勵時間級距，資料會自動儲存在此裝置中。
+          </p>
+        </div>
+
+        <!-- Legend Box -->
+        <div class="flex flex-wrap items-center gap-2 bg-cream rounded-2xl p-3 border border-[#EAE2D6]">
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-matcha/40 shadow-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-matcha bg-white text-matcha font-bold text-xs leading-none">1</span>
+            <span class="text-xs font-bold text-ink">加 1 分 <span class="text-matcha font-medium">(○1)</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-matcha/40 shadow-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-matcha bg-white text-matcha font-bold text-xs leading-none">3</span>
+            <span class="text-xs font-bold text-ink">加 3 分 <span class="text-matcha font-medium">(○3)</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-coral/40 shadow-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-charcoal text-white font-bold text-xs leading-none">3</span>
+            <span class="text-xs font-bold text-ink">扣 3 分 <span class="text-coral font-medium">(●3)</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-butter/80 shadow-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full border-2 border-[#D9A73E] bg-white text-[#9A6B16] font-bold text-xs leading-none">5</span>
+            <span class="text-xs font-bold text-ink">加 5 分 <span class="text-[#9A6B16] font-medium">(○5)</span></span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-coral/40 shadow-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-charcoal text-white font-bold text-xs leading-none">5</span>
+            <span class="text-xs font-bold text-ink">扣 5 分 <span class="text-coral font-medium">(●5)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="mt-4 pt-4 border-t border-[#F0EAE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Week Label Input -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <label for="weekTitle" class="text-sm font-bold text-softink whitespace-nowrap">📅 週次 / 日期：</label>
+          <input
+            id="weekTitle"
+            type="text"
+            placeholder="例：12/21 - 12/25（第17週）"
+            class="px-3.5 py-2 rounded-xl bg-cream border border-[#E2D8C9] text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sky w-full sm:w-72"
+          />
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="copySummaryBtn"
+            type="button"
+            class="check-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-matcha hover:bg-[#7CA786] text-white text-sm font-bold shadow-sm cursor-pointer"
+            style="pointer-events: auto !important;"
+          >
+            <span>📋</span>
+            <span id="copySummaryLabel">複製本週分數摘要（貼給家長 Line）</span>
+          </button>
+          <button
+            id="syncCloudBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4E947A] hover:bg-[#3F7B64] text-white text-sm font-bold shadow-sm cursor-pointer"
+          >
+            <span>☁️</span>
+            <span>同步到雲端</span>
+          </button>
+          <button
+            id="refreshCloudBtn"
+            type="button"
+            class="check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-skyLight text-[#2F6482] border border-sky/50 text-sm font-bold cursor-pointer"
+            style="pointer-events: auto !important;"
+          >
+            <span>🔄</span>
+            <span>讀取最新分數</span>
+          </button>
+          <button
+            id="cloudSettingsBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream hover:bg-[#EFE9DF] text-softink border border-[#E2D8C9] text-sm font-bold cursor-pointer"
+            title="設定 Google Apps Script 雲端網址"
+          >
+            <span>⚙️</span>
+            <span>雲端設定</span>
+          </button>
+          <button
+            id="copyParentLinkBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-butterLight hover:bg-butter/60 text-[#8A5A0A] border border-butter text-sm font-bold shadow-xs cursor-pointer"
+          >
+            <span>🔗</span>
+            <span>複製家長唯讀連結</span>
+          </button>
+          <button
+            id="previewParentBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-skyLight hover:bg-sky/30 text-[#2F6482] border border-sky/50 text-sm font-bold cursor-pointer"
+          >
+            <span>👀</span>
+            <span>預覽家長模式</span>
+          </button>
+          <button
+            id="exportBackupBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky hover:bg-[#74A4BD] text-white text-sm font-bold shadow-sm cursor-pointer"
+          >
+            <span>💾</span>
+            <span>匯出備份 (JSON)</span>
+          </button>
+          <button
+            id="importBackupBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-skyLight text-[#3D728F] border border-sky/50 text-sm font-bold cursor-pointer"
+          >
+            <span>📂</span>
+            <span>匯入備份 (JSON)</span>
+          </button>
+          <button
+            id="resetWeekBtn"
+            type="button"
+            class="teacher-only-btn check-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-coralLight text-coral border border-coral/40 text-sm font-bold cursor-pointer"
+          >
+            <span>↺</span>
+            <span>一鍵重置本週</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Hint -->
+    <div class="lg:hidden flex items-center justify-center gap-1.5 text-xs text-softink bg-butterLight/70 border border-butter/60 rounded-xl py-1.5 px-3">
+      <span>↔️ 左右滑動表格可查看完整一週（週一至週五）</span>
+    </div>
+
+    <!-- Weekly Checklist Matrix -->
+    <div class="bg-paper rounded-3xl shadow-sm border border-[#EAE2D6] overflow-hidden">
+      <div class="table-scroll overflow-x-auto">
+        <table class="w-full min-w-[1120px] border-collapse table-fixed">
+          <colgroup>
+            <col class="w-[74px]" />
+            <col class="w-[21%]" />
+            <col class="w-[21%]" />
+            <col class="w-[21%]" />
+            <col class="w-[21%]" />
+            <col class="w-[21%]" />
+          </colgroup>
+          <thead>
+            <tr class="bg-cream border-b-2 border-[#E5DDD3]" id="tableHeaderRow">
+              <!-- Populated by JS -->
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-[#EFE9DF]">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Reminder Banner -->
+    <footer class="bg-butterLight border-2 border-butter rounded-3xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
+      <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-white border border-butter flex items-center justify-center text-2xl shadow-xs">
+        ⏰
+      </div>
+      <div class="space-y-0.5">
+        <div class="text-sm sm:text-base font-bold text-[#8A5A0A]">
+          重要提醒：收板夾時間
+        </div>
+        <p class="text-sm sm:text-base font-medium text-ink">
+          每天 <span class="font-bold text-coral bg-white px-2 py-0.5 rounded-lg border border-coral/30">16：00</span>，老師會到四丁前門的櫃子上拿板夾計分，如果當天 16：00 沒有拿到，點數記為 <span class="font-bold text-coral bg-white px-2 py-0.5 rounded-lg border border-coral/30">【0】分</span>。
+        </p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Reset Confirmation Modal (No native confirm/alert) -->
+  <div id="resetModal" class="fixed inset-0 bg-ink/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-paper rounded-3xl shadow-xl border border-[#EAE2D6] max-w-sm w-full p-6 space-y-4">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-coralLight text-coral mx-auto flex items-center justify-center text-2xl">
+          ↺
+        </div>
+        <h2 class="text-lg font-bold text-ink">確定要重置本週分數嗎？</h2>
+        <p class="text-sm text-softink">
+          這將會清除週一到週五所有已勾選的項目、額外加分與違反校規標記（週次標題會保留）。
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2">
+        <button
+          id="cancelResetBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-cream hover:bg-[#EFE9DF] text-ink font-bold text-sm cursor-pointer"
+        >
+          取消
+        </button>
+        <button
+          id="confirmResetBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-coral hover:bg-[#C9674E] text-white font-bold text-sm cursor-pointer shadow-sm"
+        >
+          確定重置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Backup Modal -->
+  <div id="exportModal" class="fixed inset-0 bg-ink/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-paper rounded-3xl shadow-xl border border-[#EAE2D6] max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-skyLight text-[#3D728F] flex items-center justify-center text-xl">
+            💾
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-ink">匯出交接備份 (JSON)</h2>
+            <p class="text-xs text-softink">下載檔案或複製文字，傳給代課老師即可接續計分</p>
+          </div>
+        </div>
+        <button
+          id="closeExportModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-full hover:bg-cream text-softink font-bold text-lg flex items-center justify-center cursor-pointer"
+          aria-label="關閉"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          id="downloadJsonBtn"
+          type="button"
+          class="check-btn py-2.5 px-4 rounded-xl bg-sky hover:bg-[#74A4BD] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>⬇️</span>
+          <span>下載 .json 備份檔</span>
+        </button>
+        <button
+          id="copyJsonBtn"
+          type="button"
+          class="check-btn py-2.5 px-4 rounded-xl bg-matcha hover:bg-[#7CA786] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>📋</span>
+          <span>複製備份文字</span>
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <label for="exportJsonPreview" class="text-xs font-bold text-softink">備份內容預覽（可全選複製貼到 LINE）：</label>
+        <textarea
+          id="exportJsonPreview"
+          readonly
+          rows="6"
+          class="w-full p-3 rounded-xl bg-cream border border-[#E2D8C9] text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-sky resize-none"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Backup Modal -->
+  <div id="importModal" class="fixed inset-0 bg-ink/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-paper rounded-3xl shadow-xl border border-[#EAE2D6] max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-skyLight text-[#3D728F] flex items-center justify-center text-xl">
+            📂
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-ink">匯入交接備份 (JSON)</h2>
+            <p class="text-xs text-softink">選擇 .json 檔案，或直接貼上老師傳來的備份文字</p>
+          </div>
+        </div>
+        <button
+          id="closeImportModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-full hover:bg-cream text-softink font-bold text-lg flex items-center justify-center cursor-pointer"
+          aria-label="關閉"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="flex flex-col items-center justify-center gap-1.5 py-4 px-3 rounded-2xl border-2 border-dashed border-sky/60 bg-skyLight/40 hover:bg-skyLight/70 cursor-pointer transition-colors text-center">
+          <span class="text-xl">📁</span>
+          <span class="text-sm font-bold text-[#3D728F]">點此選擇 .json 備份檔</span>
+          <span class="text-[11px] text-softink">選檔後會直接還原週一至週五紀錄</span>
+          <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <div class="flex items-center gap-2 text-xs text-softink">
+          <span class="flex-1 h-px bg-[#EAE2D6]"></span>
+          <span>或直接貼上 JSON 備份文字</span>
+          <span class="flex-1 h-px bg-[#EAE2D6]"></span>
+        </div>
+
+        <textarea
+          id="importJsonTextarea"
+          rows="5"
+          placeholder='請在此貼上備份的 JSON 文字，例如：{"weekTitle":"...","dates":{...},"checked":{...}}'
+          class="w-full p-3 rounded-xl bg-cream border border-[#E2D8C9] text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-sky resize-none"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button
+          id="cancelImportBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-cream hover:bg-[#EFE9DF] text-ink font-bold text-sm cursor-pointer"
+        >
+          取消
+        </button>
+        <button
+          id="confirmImportBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-sky hover:bg-[#74A4BD] text-white font-bold text-sm cursor-pointer shadow-sm"
+        >
+          確認還原資料
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Cloud Settings Modal -->
+  <div id="cloudModal" class="fixed inset-0 bg-ink/40 backdrop-blur-[2px] hidden items-center justify-center p-4 z-50">
+    <div class="bg-paper rounded-3xl shadow-xl border border-[#EAE2D6] max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-matchaLight text-[#2E5D3B] flex items-center justify-center text-xl">
+            ☁️
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-ink">Google 試算表雲端設定</h2>
+            <p class="text-xs text-softink">貼上 Apps Script 部署後取得的 /exec 網址</p>
+          </div>
+        </div>
+        <button
+          id="closeCloudModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-full hover:bg-cream text-softink font-bold text-lg flex items-center justify-center cursor-pointer"
+          aria-label="關閉"
+        >
+          ×
+        </button>
+      </div>
+      <div class="space-y-1.5">
+        <label for="cloudUrlInput" class="text-xs font-bold text-softink">Google Apps Script 網頁應用程式網址：</label>
+        <input
+          id="cloudUrlInput"
+          type="url"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-[#E2D8C9] text-xs font-mono text-ink focus:outline-none focus:ring-2 focus:ring-matcha"
+        />
+        <p class="text-[11px] text-softink">設定完成後，點「🔗 複製家長唯讀連結」會自動夾帶雲端讀取網址，家長打開免設定。</p>
+      </div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button
+          id="clearCloudUrlBtn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-cream hover:bg-[#EFE9DF] text-softink font-bold text-sm cursor-pointer"
+        >
+          清除
+        </button>
+        <button
+          id="saveCloudUrlBtn"
+          type="button"
+          class="flex-1 py-2.5 rounded-xl bg-matcha hover:bg-[#7CA786] text-white font-bold text-sm cursor-pointer shadow-sm"
+        >
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Data Definitions (Days, Schedule, Rules & Tiers)
+    // =========================================================================
+    const STORAGE_KEY = 'siding_yancheng_weekly_checklist_v2';
+    const CLOUD_URL_KEY = 'siding_yancheng_cloud_gas_url';
+
+    const DAYS = [
+      { key: 'mon', label: '週一' },
+      { key: 'tue', label: '週二' },
+      { key: 'wed', label: '週三' },
+      { key: 'thu', label: '週四' },
+      { key: 'fri', label: '週五' },
+    ];
+
+    const MORNING_ITEMS = [
+      { id: 'm1', text: '1.搬椅子', pts: 1, type: 'pos' },
+      { id: 'm2', text: '2.交作業', pts: 1, type: 'pos' },
+      { id: 'm3', text: '3.抄聯絡簿', pts: 1, type: 'pos' },
+      { id: 'm4', text: '4.盡責打掃', pts: 1, type: 'pos' },
+      { id: 'm5', text: '5.安靜晨讀', pts: 1, type: 'pos' },
+    ];
+
+    function makeStdClass(subject, teacher, bookTask) {
+      return {
+        subject,
+        teacher,
+        items: [
+          { id: 'c1', text: `1.${bookTask}`, pts: 1, type: 'pos' },
+          { id: 'c2', text: '2.坐在位置上', pts: 1, type: 'pos' },
+          { id: 'c3', text: '3.完成課堂任務', pts: 1, type: 'pos' },
+          { id: 'p1', text: '玩/看禁止物品', pts: -3, type: 'neg' },
+        ],
+      };
+    }
+
+    function makeSimpleClass(subject, teacher, penaltyText = '') {
+      const items = [
+        { id: 'c1', text: '1.準時上課', pts: 1, type: 'pos' },
+        { id: 'c2', text: '2.完成課堂任務', pts: 1, type: 'pos' },
+      ];
+      if (penaltyText) {
+        items.push({ id: 'p1', text: penaltyText, pts: -3, type: 'neg' });
+      }
+      return { subject, teacher, items };
+    }
+
+    const NOON_CELL = {
+      subject: '午休',
+      teacher: '',
+      items: [
+        { id: 'n_med', text: '準時服用藥物', pts: 1, type: 'pos' },
+        { id: 'n_sit_pos', text: '午休坐在位置上', pts: 3, type: 'pos' },
+        { id: 'n_sit_neg', text: '午休未坐在位置上', pts: -3, type: 'neg' },
+      ],
+    };
+
+    const ROWS = [
+      {
+        key: 'morning',
+        label: '早',
+        cells: {
+          mon: { subject: '早修', teacher: '', items: MORNING_ITEMS },
+          tue: { subject: '早修', teacher: '', items: MORNING_ITEMS },
+          wed: { subject: '早修', teacher: '', items: MORNING_ITEMS },
+          thu: { subject: '早修', teacher: '', items: MORNING_ITEMS },
+          fri: { subject: '早修', teacher: '', items: MORNING_ITEMS },
+        },
+      },
+      {
+        key: 'p1',
+        label: '一',
+        cells: {
+          mon: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          tue: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          wed: makeStdClass('綜合', '秀美老師', '打開指定課本'),
+          thu: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          fri: makeStdClass('彈性', '秀美老師', '打開指定課本'),
+        },
+      },
+      {
+        key: 'p2',
+        label: '二',
+        cells: {
+          mon: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          tue: makeSimpleClass('體育', '俊富老師'),
+          wed: makeSimpleClass('E化', '榮亮老師', '開啟非課堂相關網頁'),
+          thu: makeSimpleClass('體育', '俊富老師'),
+          fri: makeStdClass('數學', '秀美老師', '打開數學課本'),
+        },
+      },
+      {
+        key: 'p3',
+        label: '三',
+        cells: {
+          mon: {
+            subject: '美術',
+            teacher: '蕙如老師',
+            items: [
+              { id: 'c1', text: '1.準時上課', pts: 1, type: 'pos' },
+              { id: 'c2', text: '2.坐在位置上', pts: 1, type: 'pos' },
+              { id: 'c3', text: '3.完成課堂任務', pts: 1, type: 'pos' },
+              { id: 'p1', text: '玩/看禁止物品', pts: -3, type: 'neg' },
+            ],
+          },
+          tue: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          wed: makeStdClass('國語', '秀美老師', '打開國語課本'),
+          thu: makeStdClass('數學', '秀美老師', '打開數學課本'),
+          fri: makeStdClass('英語', '姿妤老師', '打開英語課本'),
+        },
+      },
+      {
+        key: 'p4',
+        label: '四',
+        cells: {
+          mon: {
+            subject: '美術',
+            teacher: '蕙如老師',
+            items: [
+              { id: 'c1', text: '1.準時上課', pts: 1, type: 'pos' },
+              { id: 'c2', text: '2.坐在位置上', pts: 1, type: 'pos' },
+              { id: 'c3', text: '3.完成課堂任務', pts: 1, type: 'pos' },
+              { id: 'p1', text: '玩/看禁止物品', pts: -3, type: 'neg' },
+            ],
+          },
+          tue: makeStdClass('本土語', '姿吟老師', '拿本土語課本'),
+          wed: makeStdClass('社會', '秀美老師', '打開社會課本'),
+          thu: makeStdClass('社會', '秀美老師', '打開社會課本'),
+          fri: makeStdClass('社會', '秀美老師', '打開社會課本'),
+        },
+      },
+      {
+        key: 'noon',
+        label: '午',
+        isNoonRow: true,
+        cells: {
+          mon: NOON_CELL,
+          tue: NOON_CELL,
+          wed: null,
+          thu: NOON_CELL,
+          fri: NOON_CELL,
+        },
+      },
+      {
+        key: 'p5',
+        label: '五',
+        cells: {
+          mon: makeStdClass('數學', '秀美老師', '打開數學課本'),
+          tue: makeStdClass('數學', '秀美老師', '打開數學課本'),
+          wed: null,
+          thu: makeStdClass('英語', '姿妤老師', '打開英語課本'),
+          fri: makeStdClass('自然', '宜翰老師', '打開自然課本'),
+        },
+      },
+      {
+        key: 'p6',
+        label: '六',
+        cells: {
+          mon: makeSimpleClass('音樂', '郁雯老師'),
+          tue: makeStdClass('自然', '宜翰老師', '打開自然課本'),
+          wed: null,
+          thu: makeStdClass('永閱', '秀美老師', '打開指定課本'),
+          fri: null,
+        },
+      },
+      {
+        key: 'p7',
+        label: '七',
+        cells: {
+          mon: makeStdClass('永續', '秀美老師', '打開指定課本'),
+          tue: makeStdClass('自然', '宜翰老師', '打開自然課本'),
+          wed: null,
+          thu: makeStdClass('健康', '秀美老師', '打開指定課本'),
+          fri: null,
+        },
+      },
+    ];
+
+    const EXTRA_TASKS = [
+      { id: 'ex_clean', text: '維持座位整潔 5 分鐘', pts: 5, type: 'pos' },
+      { id: 'ex_duty_pos', text: '完成值日生工作', pts: 5, type: 'pos' },
+      { id: 'ex_duty_neg', text: '未完成值日生工作', pts: -5, type: 'neg' },
+    ];
+
+    const TIERS_BY_DAY = {
+      mon: [
+        { min: 27, label: '27分↑：30分鐘+' },
+        { min: 19, label: '19分↑：20分鐘+' },
+        { min: 12, label: '12分↑：10分鐘+' },
+        { max: 11, label: '11分↓：僅能登錄領取' },
+      ],
+      tue: [
+        { min: 27, label: '27分↑：30分鐘+' },
+        { min: 19, label: '19分↑：20分鐘+' },
+        { min: 12, label: '12分↑：10分鐘+' },
+        { max: 11, label: '11分↓：僅能登錄領取' },
+      ],
+      wed: [
+        { min: 14, label: '14分↑：30分鐘+' },
+        { min: 10, label: '10分↑：20分鐘+' },
+        { min: 5, label: '5分↑：10分鐘+' },
+        { max: 4, label: '4分↓：僅能登錄領取' },
+      ],
+      thu: [
+        { min: 27, label: '27分↑：30分鐘+' },
+        { min: 19, label: '19分↑：20分鐘+' },
+        { min: 12, label: '12分↑：10分鐘+' },
+        { max: 11, label: '11分↓：僅能登錄領取' },
+      ],
+      fri: [
+        { min: 21, label: '21分↑：30分鐘+' },
+        { min: 15, label: '15分↑：20分鐘+' },
+        { min: 9, label: '9分↑：10分鐘+' },
+        { max: 8, label: '8分↓：僅能登錄領取' },
+      ],
+    };
+
+    // =========================================================================
+    // 2. State Management (localStorage)
+    // =========================================================================
+    function createEmptyState() {
+      return {
+        weekTitle: '',
+        dates: { mon: '', tue: '', wed: '', thu: '', fri: '' },
+        checked: {},
+        violations: { mon: false, tue: false, wed: false, thu: false, fri: false },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        return {
+          weekTitle: typeof parsed.weekTitle === 'string' ? parsed.weekTitle : '',
+          dates: { mon: '', tue: '', wed: '', thu: '', fri: '', ...(parsed.dates || {}) },
+          checked: parsed.checked && typeof parsed.checked === 'object' ? parsed.checked : {},
+          violations: { mon: false, tue: false, wed: false, thu: false, fri: false, ...(parsed.violations || {}) },
+        };
+      } catch (err) {
+        return createEmptyState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    // =========================================================================
+    // 3. Scoring & Tier Calculation Helpers
+    // =========================================================================
+    function getItemKey(dayKey, rowKey, itemId) {
+      return `${dayKey}_${rowKey}_${itemId}`;
+    }
+
+    function getExtraKey(dayKey, extraId) {
+      return `${dayKey}_extra_${extraId}`;
+    }
+
+    function calculateDayScore(dayKey) {
+      let total = 0;
+      ROWS.forEach((row) => {
+        const cell = row.cells[dayKey];
+        if (!cell) return;
+        cell.items.forEach((item) => {
+          if (state.checked[getItemKey(dayKey, row.key, item.id)]) {
+            total += item.pts;
+          }
+        });
+      });
+      EXTRA_TASKS.forEach((task) => {
+        if (state.checked[getExtraKey(dayKey, task.id)]) {
+          total += task.pts;
+        }
+      });
+      return total;
+    }
+
+    function getActiveTierIndex(dayKey, score) {
+      const tiers = TIERS_BY_DAY[dayKey];
+      for (let i = 0; i < tiers.length; i++) {
+        const t = tiers[i];
+        if (typeof t.min === 'number' && score >= t.min) return i;
+        if (typeof t.max === 'number' && score <= t.max) return i;
+      }
+      return tiers.length - 1;
+    }
+
+    // =========================================================================
+    // 4. UI Rendering (Header, Checklist Body, Summary & Extra Tasks)
+    // =========================================================================
+    function renderHeader() {
+      const headerRow = document.getElementById('tableHeaderRow');
+      if (!headerRow) return;
+
+      let html = `
+        <th class="p-3 text-center text-sm font-bold text-softink border-r border-[#EAE2D6]">
+          節次
+        </th>
+      `;
+      DAYS.forEach((day) => {
+        const dateVal = state.dates[day.key] || '';
+        html += `
+          <th class="p-2.5 text-center border-r border-[#EAE2D6] last:border-r-0">
+            <div class="flex items-center justify-center gap-1.5">
+              <input
+                type="text"
+                data-day-date="${day.key}"
+                value="${escapeHtml(dateVal)}"
+                placeholder="月/日"
+                class="day-date-input w-16 text-center text-xs px-1.5 py-1 rounded-lg bg-white border border-[#E2D8C9] text-ink focus:outline-none focus:ring-2 focus:ring-sky"
+              />
+              <span class="text-base font-bold text-ink">${day.label}</span>
+            </div>
+          </th>
+        `;
+      });
+      headerRow.innerHTML = html;
+
+      headerRow.querySelectorAll('.day-date-input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          if (isReadOnly) return;
+          const d = e.target.dataset.dayDate;
+          state.dates[d] = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderCheckButton(key, item) {
+      const isChecked = !!state.checked[key];
+      const isNeg = item.pts < 0;
+      const absPts = Math.abs(item.pts);
+
+      let btnClass = 'bg-cream/60 hover:bg-cream border-[#E6DDD1] text-ink';
+      let badgeClass = isNeg
+        ? 'bg-charcoal text-white'
+        : 'border-2 border-matcha bg-white text-matcha';
+
+      if (isChecked) {
+        if (isNeg) {
+          btnClass = 'bg-coralLight border-coral text-[#A34028] shadow-xs';
+          badgeClass = 'bg-coral text-white';
+        } else {
+          btnClass = 'bg-matchaLight border-matcha text-[#2E5D3B] shadow-xs';
+          badgeClass = 'bg-matcha text-white border-2 border-matcha';
+        }
+      }
+
+      return `
+        <button
+          type="button"
+          data-check-key="${key}"
+          class="check-btn w-full flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-left text-xs cursor-pointer ${btnClass}"
+        >
+          <span class="flex-shrink-0 inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold leading-none ${badgeClass}">
+            ${isNeg ? `-${absPts}` : `${absPts}`}
+          </span>
+          <span class="leading-tight font-medium break-words">${escapeHtml(item.text)}</span>
+        </button>
+      `;
+    }
+
+    function renderExtraButton(dayKey, task) {
+      const key = getExtraKey(dayKey, task.id);
+      const isChecked = !!state.checked[key];
+      const isNeg = task.pts < 0;
+      const absPts = Math.abs(task.pts);
+
+      let btnClass = 'bg-white hover:bg-cream border-[#E6DDD1] text-ink';
+      let badgeClass = isNeg
+        ? 'bg-charcoal text-white'
+        : 'border-2 border-[#D9A73E] bg-butterLight text-[#9A6B16]';
+
+      if (isChecked) {
+        if (isNeg) {
+          btnClass = 'bg-coralLight border-coral text-[#A34028] shadow-xs';
+          badgeClass = 'bg-coral text-white';
+        } else {
+          btnClass = 'bg-butterLight border-[#D9A73E] text-[#7D5308] shadow-xs';
+          badgeClass = 'bg-[#D9A73E] text-white border-2 border-[#D9A73E]';
+        }
+      }
+
+      return `
+        <button
+          type="button"
+          data-check-key="${key}"
+          class="check-btn w-full flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-left text-xs cursor-pointer ${btnClass}"
+        >
+          <span class="flex-shrink-0 inline-flex items-center justify-center w-6 h-5 rounded-full text-[11px] font-bold leading-none ${badgeClass}">
+            ${isNeg ? `-${absPts}` : `+${absPts}`}
+          </span>
+          <span class="leading-tight font-medium break-words">${escapeHtml(task.text)}</span>
+        </button>
+      `;
+    }
+
+    function renderBody() {
+      const tbody = document.getElementById('tableBody');
+      if (!tbody) return;
+
+      let html = '';
+
+      ROWS.forEach((row) => {
+        const rowBg = row.isNoonRow ? 'bg-[#F8F3EB]/70' : '';
+        html += `<tr class="${rowBg}">`;
+        html += `
+          <td class="p-2 text-center align-middle font-bold text-ink border-r border-[#EAE2D6] bg-cream/60">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl ${row.isNoonRow ? 'bg-butterLight text-[#9A6B16]' : 'bg-white text-ink'} border border-[#EAE2D6] text-sm shadow-2xs">
+              ${row.label}
+            </span>
+          </td>
+        `;
+
+        DAYS.forEach((day) => {
+          const cell = row.cells[day.key];
+          if (!cell) {
+            html += `<td class="p-2 border-r border-[#EAE2D6] last:border-r-0 bg-[#FAF8F5]/50 text-center text-xs text-[#C7BEB2]">—</td>`;
+            return;
+          }
+
+          html += `
+            <td class="p-2 align-top border-r border-[#EAE2D6] last:border-r-0 space-y-1.5">
+              ${cell.subject ? `
+                <div class="flex items-baseline justify-between gap-1 px-1">
+                  <span class="text-xs font-bold text-ink">${escapeHtml(cell.subject)}</span>
+                  ${cell.teacher ? `<span class="text-[11px] text-softink">${escapeHtml(cell.teacher)}</span>` : ''}
+                </div>
+              ` : ''}
+              <div class="space-y-1">
+                ${cell.items.map((item) => renderCheckButton(getItemKey(day.key, row.key, item.id), item)).join('')}
+              </div>
+            </td>
+          `;
+        });
+
+        html += `</tr>`;
+      });
+
+      // Summary Score Row
+      html += `<tr class="bg-cream/80 border-t-2 border-[#E5DDD3]">`;
+      html += `
+        <td class="p-2 text-center align-middle font-bold text-ink border-r border-[#EAE2D6]">
+          <span class="text-xs">總結</span>
+        </td>
+      `;
+      DAYS.forEach((day) => {
+        html += `
+          <td class="p-2.5 text-center border-r border-[#EAE2D6] last:border-r-0">
+            <div class="inline-flex items-baseline justify-center gap-1 px-4 py-1.5 rounded-2xl bg-white border-2 border-[#E5DDD3] shadow-xs">
+              <span id="score-${day.key}" class="text-2xl font-bold text-ink">0</span>
+              <span class="text-xs font-bold text-softink">分</span>
+            </div>
+          </td>
+        `;
+      });
+      html += `</tr>`;
+
+      // Extra Tasks Row
+      html += `<tr class="bg-[#FDFBF7]">`;
+      html += `
+        <td class="p-2 text-center align-middle font-bold text-[#9A6B16] border-r border-[#EAE2D6] text-xs">
+          額外<br/>任務
+        </td>
+      `;
+      DAYS.forEach((day) => {
+        html += `
+          <td class="p-2 align-top border-r border-[#EAE2D6] last:border-r-0 space-y-1">
+            ${EXTRA_TASKS.map((task) => renderExtraButton(day.key, task)).join('')}
+          </td>
+        `;
+      });
+      html += `</tr>`;
+
+      // Reward Tiers & Violation Row
+      html += `<tr class="bg-cream/40">`;
+      html += `
+        <td class="p-2 text-center align-middle font-bold text-softink border-r border-[#EAE2D6] text-xs">
+          獎勵<br/>級距
+        </td>
+      `;
+      DAYS.forEach((day) => {
+        const tiers = TIERS_BY_DAY[day.key];
+        html += `
+          <td class="p-2 align-top border-r border-[#EAE2D6] last:border-r-0 space-y-1.5">
+            <div id="tiers-${day.key}" class="space-y-1">
+              ${tiers.map((t, idx) => `
+                <div data-tier-idx="${idx}" class="px-2 py-1 rounded-lg text-[11px] font-medium border border-transparent text-softink">
+                  ${escapeHtml(t.label)}
+                </div>
+              `).join('')}
+            </div>
+            <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-white border border-coral/30 cursor-pointer text-xs font-bold text-coral">
+              <input
+                type="checkbox"
+                data-violation-day="${day.key}"
+                ${state.violations[day.key] ? 'checked' : ''}
+                class="w-4 h-4 accent-coral rounded"
+              />
+              <span>違反校規：禁止使用</span>
+            </label>
+          </td>
+        `;
+      });
+      html += `</tr>`;
+
+      tbody.innerHTML = html;
+
+      tbody.querySelectorAll('button[data-check-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (isReadOnly) return;
+          const key = btn.dataset.checkKey;
+          state.checked[key] = !state.checked[key];
+          saveState();
+          renderBody();
+          updateSummaries();
+          applyReadOnlyUI();
+        });
+      });
+
+      tbody.querySelectorAll('input[data-violation-day]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          if (isReadOnly) return;
+          const d = e.target.dataset.violationDay;
+          state.violations[d] = !!e.target.checked;
+          saveState();
+          updateSummaries();
+        });
+      });
+    }
+
+    function updateSummaries() {
+      DAYS.forEach((day) => {
+        const score = calculateDayScore(day.key);
+        const scoreEl = document.getElementById(`score-${day.key}`);
+        if (scoreEl) {
+          scoreEl.textContent = String(score);
+          scoreEl.classList.toggle('text-coral', score < 0 || state.violations[day.key]);
+          scoreEl.classList.toggle('text-ink', !(score < 0 || state.violations[day.key]));
+        }
+
+        const tierContainer = document.getElementById(`tiers-${day.key}`);
+        if (tierContainer) {
+          const isViolation = !!state.violations[day.key];
+          const activeIdx = getActiveTierIndex(day.key, score);
+          tierContainer.querySelectorAll('[data-tier-idx]').forEach((el) => {
+            const idx = Number(el.dataset.tierIdx);
+            if (!isViolation && idx === activeIdx) {
+              el.className = 'px-2 py-1 rounded-lg text-[11px] font-bold border border-matcha bg-matchaLight text-[#2E5D3B] shadow-2xs';
+            } else {
+              el.className = 'px-2 py-1 rounded-lg text-[11px] font-medium border border-transparent text-softink/80';
+            }
+          });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. Summary Text, Backup Export/Import & Utility Helpers
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function buildSummaryText() {
+      const title = state.weekTitle ? `（${state.weekTitle}）` : '';
+      const lines = [`【四丁彥澄＿每週行為檢核表】${title}`];
+      DAYS.forEach((day) => {
+        const score = calculateDayScore(day.key);
+        const dateStr = state.dates[day.key] ? `(${state.dates[day.key]}) ` : '';
+        if (state.violations[day.key]) {
+          lines.push(`• ${dateStr}${day.label}：${score} 分｜⚠️ 違反校規（禁止使用）`);
+        } else {
+          const idx = getActiveTierIndex(day.key, score);
+          const tierLabel = TIERS_BY_DAY[day.key][idx].label;
+          lines.push(`• ${dateStr}${day.label}：${score} 分｜${tierLabel}`);
+        }
+      });
+      lines.push('※ 每天 16:00 前未放回四丁前門櫃子，當日點數記為【0】分。');
+      return lines.join('\n');
+    }
+
+    function buildBackupJson() {
+      return JSON.stringify(
+        {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          weekTitle: state.weekTitle,
+          dates: state.dates,
+          checked: state.checked,
+          violations: state.violations,
+        },
+        null,
+        2
+      );
+    }
+
+    function getBackupFilename() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `四丁彥澄_檢核表備份_${yyyy}${mm}${dd}.json`;
+    }
+
+    function applyImportedJson(rawText) {
+      try {
+        const parsed = JSON.parse(String(rawText || '').trim());
+        if (!parsed || typeof parsed !== 'object' || typeof parsed.checked !== 'object') {
+          showToast('❌ 備份格式不正確，請確認內容為完整的 JSON', true);
+          return false;
+        }
+        state = {
+          weekTitle: typeof parsed.weekTitle === 'string' ? parsed.weekTitle : state.weekTitle,
+          dates: { mon: '', tue: '', wed: '', thu: '', fri: '', ...(parsed.dates || {}) },
+          checked: parsed.checked || {},
+          violations: { mon: false, tue: false, wed: false, thu: false, fri: false, ...(parsed.violations || {}) },
+        };
+        saveState();
+        const weekTitleInput = document.getElementById('weekTitle');
+        if (weekTitleInput) weekTitleInput.value = state.weekTitle || '';
+        renderHeader();
+        renderBody();
+        updateSummaries();
+        applyReadOnlyUI();
+        showToast('✅ 已成功還原備份資料！');
+        return true;
+      } catch (err) {
+        showToast('❌ JSON 解析失敗，請檢查是否有遺漏括號或文字', true);
+        return false;
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `toast-anim px-4 py-2.5 rounded-2xl shadow-lg text-sm font-bold border ${
+        isError
+          ? 'bg-coral text-white border-[#C9674E]'
+          : 'bg-charcoal text-white border-charcoal'
+      }`;
+      el.textContent = message;
+      container.innerHTML = '';
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode === container) container.removeChild(el);
+      }, 2700);
+    }
+
+    // =========================================================================
+    // 6.5 Read-Only Mode (?view=parent or #parent) & Preview Helpers
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const isUrlReadOnly =
+      urlParams.get('view') === 'parent' ||
+      window.location.hash === '#parent';
+    let isReadOnly = isUrlReadOnly;
+
+    function getCloudUrl() {
+      const fromParam = urlParams.get('api');
+      if (fromParam) return fromParam;
+      try {
+        return localStorage.getItem(CLOUD_URL_KEY) || '';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function setCloudUrl(url) {
+      try {
+        if (url) localStorage.setItem(CLOUD_URL_KEY, url);
+        else localStorage.removeItem(CLOUD_URL_KEY);
+      } catch (err) {
+        // Ignore storage error
+      }
+    }
+
+    async function pushToCloud() {
+      const apiUrl = getCloudUrl();
+      if (!apiUrl) {
+        showToast('請先點「⚙️ 雲端設定」貼上 Apps Script 網址', true);
+        return;
+      }
+      try {
+        showToast('☁️ 正在同步到雲端...');
+        const payload = {
+          version: 2,
+          weekTitle: state.weekTitle,
+          dates: state.dates,
+          checked: state.checked,
+          violations: state.violations,
+        };
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          showToast(`✅ 已同步到雲端！（${json.updatedAt || '剛剛'}）`);
+        } else {
+          showToast('❌ 同步失敗，請確認 Apps Script 部署權限', true);
+        }
+      } catch (err) {
+        showToast('❌ 連線失敗，請檢查雲端網址是否正確', true);
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const apiUrl = getCloudUrl();
+      if (!apiUrl) {
+        if (!silent) showToast('尚未設定雲端網址', true);
+        return;
+      }
+      try {
+        if (!silent) showToast('🔄 正在讀取最新分數...');
+        const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}t=${Date.now()}`);
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          state = {
+            weekTitle: typeof json.data.weekTitle === 'string' ? json.data.weekTitle : '',
+            dates: { mon: '', tue: '', wed: '', thu: '', fri: '', ...(json.data.dates || {}) },
+            checked: json.data.checked && typeof json.data.checked === 'object' ? json.data.checked : {},
+            violations: { mon: false, tue: false, wed: false, thu: false, fri: false, ...(json.data.violations || {}) },
+          };
+          saveState();
+          const weekTitleInput = document.getElementById('weekTitle');
+          if (weekTitleInput) weekTitleInput.value = state.weekTitle || '';
+          renderHeader();
+          renderBody();
+          updateSummaries();
+          applyReadOnlyUI();
+          if (!silent) showToast(`✅ 已更新為雲端最新分數！（${json.updatedAt || ''}）`);
+        } else if (!silent) {
+          showToast('目前雲端還沒有儲存的紀錄', true);
+        }
+      } catch (err) {
+        if (!silent) showToast('❌ 讀取雲端失敗，請稍後再試', true);
+      }
+    }
+
+    function buildParentReadOnlyUrl() {
+      const url = new URL(window.location.href);
+      const apiUrl = getCloudUrl();
+      if (url.protocol === 'file:') {
+        url.search = '';
+        url.hash = 'parent';
+      } else {
+        url.searchParams.set('view', 'parent');
+        if (apiUrl) {
+          url.searchParams.set('api', apiUrl);
+        }
+      }
+      return url.toString();
+    }
+
+    function applyReadOnlyUI() {
+      const body = document.body;
+      const banner = document.getElementById('readOnlyBanner');
+      const exitPreviewBtn = document.getElementById('exitPreviewBtn');
+      const weekTitleInput = document.getElementById('weekTitle');
+      const copySummaryLabel = document.getElementById('copySummaryLabel');
+
+      if (isReadOnly) {
+        body.classList.add('is-readonly');
+        if (banner) banner.classList.remove('hidden');
+        if (weekTitleInput) weekTitleInput.setAttribute('readonly', 'readonly');
+        if (copySummaryLabel) copySummaryLabel.textContent = '複製今日/本週摘要';
+        if (exitPreviewBtn) {
+          if (!isUrlReadOnly) {
+            exitPreviewBtn.classList.remove('hidden');
+          } else {
+            exitPreviewBtn.classList.add('hidden');
+          }
+        }
+      } else {
+        body.classList.remove('is-readonly');
+        if (banner) banner.classList.add('hidden');
+        if (exitPreviewBtn) exitPreviewBtn.classList.add('hidden');
+        if (weekTitleInput) weekTitleInput.removeAttribute('readonly');
+        if (copySummaryLabel) copySummaryLabel.textContent = '複製本週分數摘要（貼給家長 Line）';
+      }
+
+      document.querySelectorAll('#tableBody button, #tableBody input[type="checkbox"], #tableHeaderRow input').forEach((el) => {
+        if (isReadOnly) {
+          el.setAttribute('disabled', 'disabled');
+          el.classList.add('pointer-events-none');
+        } else {
+          el.removeAttribute('disabled');
+          el.classList.remove('pointer-events-none');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. Initialize App & Event Listeners
+    // =========================================================================
+    function init() {
+      const weekTitleInput = document.getElementById('weekTitle');
+      weekTitleInput.value = state.weekTitle || '';
+      weekTitleInput.addEventListener('input', (e) => {
+        if (isReadOnly) return;
+        state.weekTitle = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const text = buildSummaryText();
+        const ok = copyTextToClipboard(text);
+        if (ok) {
+          showToast('✅ 已複製本週分數摘要，可直接貼到家長 Line！');
+        } else {
+          showToast('複製失敗，請手動選取文字複製', true);
+        }
+      });
+
+      const copyParentLinkBtn = document.getElementById('copyParentLinkBtn');
+      if (copyParentLinkBtn) {
+        copyParentLinkBtn.addEventListener('click', () => {
+          const isLocalFile = window.location.protocol === 'file:';
+          const parentUrl = buildParentReadOnlyUrl();
+          const ok = copyTextToClipboard(parentUrl);
+          if (ok) {
+            if (isLocalFile) {
+              showToast('⚠️ 目前為本機檔案，已複製 #parent 預覽連結（傳給家長需先上傳至網頁空間）');
+            } else {
+              showToast('🔗 已複製家長唯讀連結');
+            }
+          } else {
+            showToast('複製失敗，請手動於網址列加上 ?view=parent', true);
+          }
+        });
+      }
+
+      const syncCloudBtn = document.getElementById('syncCloudBtn');
+      if (syncCloudBtn) syncCloudBtn.addEventListener('click', pushToCloud);
+
+      const refreshCloudBtn = document.getElementById('refreshCloudBtn');
+      if (refreshCloudBtn) refreshCloudBtn.addEventListener('click', () => pullFromCloud(false));
+
+      const cloudModal = document.getElementById('cloudModal');
+      const cloudUrlInput = document.getElementById('cloudUrlInput');
+      const closeCloudModal = () => {
+        cloudModal.classList.add('hidden');
+        cloudModal.classList.remove('flex');
+      };
+      const cloudSettingsBtn = document.getElementById('cloudSettingsBtn');
+      if (cloudSettingsBtn) {
+        cloudSettingsBtn.addEventListener('click', () => {
+          cloudUrlInput.value = getCloudUrl();
+          cloudModal.classList.remove('hidden');
+          cloudModal.classList.add('flex');
+        });
+      }
+      document.getElementById('closeCloudModalBtn').addEventListener('click', closeCloudModal);
+      document.getElementById('clearCloudUrlBtn').addEventListener('click', () => {
+        cloudUrlInput.value = '';
+        setCloudUrl('');
+        showToast('已清除雲端網址設定');
+        closeCloudModal();
+      });
+      document.getElementById('saveCloudUrlBtn').addEventListener('click', () => {
+        const val = cloudUrlInput.value.trim();
+        if (val && !val.startsWith('https://')) {
+          showToast('請輸入以 https:// 開頭的 Apps Script 網址', true);
+          return;
+        }
+        setCloudUrl(val);
+        showToast('✅ 已儲存雲端網址！現在可以點「☁️ 同步到雲端」');
+        closeCloudModal();
+      });
+      cloudModal.addEventListener('click', (e) => {
+        if (e.target === cloudModal) closeCloudModal();
+      });
+
+      const previewParentBtn = document.getElementById('previewParentBtn');
+      if (previewParentBtn) {
+        previewParentBtn.addEventListener('click', () => {
+          isReadOnly = true;
+          applyReadOnlyUI();
+          showToast('👀 已切換為家長唯讀預覽模式');
+        });
+      }
+
+      const exitPreviewBtn = document.getElementById('exitPreviewBtn');
+      if (exitPreviewBtn) {
+        exitPreviewBtn.addEventListener('click', () => {
+          if (isUrlReadOnly) return;
+          isReadOnly = false;
+          applyReadOnlyUI();
+          showToast('✏️ 已返回老師編輯模式');
+        });
+      }
+
+      const exportModal = document.getElementById('exportModal');
+      const exportJsonPreview = document.getElementById('exportJsonPreview');
+      const openExportModal = () => {
+        exportJsonPreview.value = buildBackupJson();
+        exportModal.classList.remove('hidden');
+        exportModal.classList.add('flex');
+      };
+      const closeExportModal = () => {
+        exportModal.classList.add('hidden');
+        exportModal.classList.remove('flex');
+      };
+
+      document.getElementById('exportBackupBtn').addEventListener('click', openExportModal);
+      document.getElementById('closeExportModalBtn').addEventListener('click', closeExportModal);
+      exportModal.addEventListener('click', (e) => {
+        if (e.target === exportModal) closeExportModal();
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const jsonStr = buildBackupJson();
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = getBackupFilename();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`✅ 已下載備份檔：${getBackupFilename()}`);
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const jsonStr = buildBackupJson();
+        exportJsonPreview.value = jsonStr;
+        const ok = copyTextToClipboard(jsonStr);
+        if (ok) {
+          showToast('✅ 已複製備份 JSON 文字，可直接貼給代課老師！');
+        } else {
+          showToast('複製失敗，請手動全選下方文字複製', true);
+        }
+      });
+
+      const importModal = document.getElementById('importModal');
+      const importFileInput = document.getElementById('importFileInput');
+      const importJsonTextarea = document.getElementById('importJsonTextarea');
+      const openImportModal = () => {
+        importJsonTextarea.value = '';
+        importFileInput.value = '';
+        importModal.classList.remove('hidden');
+        importModal.classList.add('flex');
+      };
+      const closeImportModal = () => {
+        importModal.classList.add('hidden');
+        importModal.classList.remove('flex');
+      };
+
+      document.getElementById('importBackupBtn').addEventListener('click', openImportModal);
+      document.getElementById('closeImportModalBtn').addEventListener('click', closeImportModal);
+      document.getElementById('cancelImportBtn').addEventListener('click', closeImportModal);
+      importModal.addEventListener('click', (e) => {
+        if (e.target === importModal) closeImportModal();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target?.result || '');
+          if (applyImportedJson(text)) {
+            closeImportModal();
+          }
+        };
+        reader.onerror = () => {
+          showToast('❌ 讀取檔案失敗，請重試', true);
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('confirmImportBtn').addEventListener('click', () => {
+        if (applyImportedJson(importJsonTextarea.value)) {
+          closeImportModal();
+        }
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetWeekBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.checked = {};
+        state.violations = { mon: false, tue: false, wed: false, thu: false, fri: false };
+        saveState();
+        renderBody();
+        updateSummaries();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('↺ 已重置本週所有分數與標記');
+      });
+
+      renderHeader();
+      renderBody();
+      updateSummaries();
+      applyReadOnlyUI();
+      if (getCloudUrl()) {
+        pullFromCloud(true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
