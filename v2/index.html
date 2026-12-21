@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>四丁彥澄 每日檢核表</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF7F2',
+            card: '#FFFFFF',
+            sage: '#6B8E78',
+            'sage-light': '#EBF2EE',
+            'sage-dark': '#4E6B59',
+            terracotta: '#D97B66',
+            'terracotta-light': '#FBECE8',
+            butter: '#F6E7C1',
+            'butter-dark': '#8F6A1B',
+            ink: '#3A3A38',
+            muted: '#7B7A75',
+            line: '#E8E2D7',
+          },
+          fontFamily: {
+            sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #3A3A38;
+      background-image: radial-gradient(#E8E2D7 1px, transparent 1px);
+      background-size: 20px 20px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 波浪底線樣式 */
+    .wavy-bonus {
+      text-decoration: underline wavy #D97B66 2px;
+      text-underline-offset: 4px;
+    }
+    .wavy-bonus-sage {
+      text-decoration: underline wavy #6B8E78 2px;
+      text-underline-offset: 4px;
+    }
+
+    /* 計分圓圈符號 */
+    .circle-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      border: 2px solid #3A3A38;
+      color: #3A3A38;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .circle-black {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #2B2B29;
+      border: 2px solid #2B2B29;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .circle-sm {
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+    }
+
+    /* 柔和卡片陰影 */
+    .soft-card {
+      box-shadow: 0 4px 20px -6px rgba(58, 58, 56, 0.08);
+    }
+
+    /* 隱藏捲軸但可滾動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast 動畫 */
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -8px); }
+    }
+    .toast-anim {
+      animation: fadeSlideUp 2.6s ease forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans pb-16">
+  <!-- 頂部導覽與標題 -->
+  <header class="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-sage text-white flex items-center justify-center shadow-sm text-xl">
+            🌿
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-ink leading-tight tracking-wide">
+              四丁彥澄 每日檢核表
+            </h1>
+            <div class="flex items-center gap-2 text-xs text-muted mt-0.5">
+              <span id="mode-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-medium">
+                ✏️ 老師填寫模式
+              </span>
+              <span id="sync-status" class="inline-flex items-center gap-1 text-[11px] text-muted">
+                ● 連線準備中...
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 週次切換與模式按鈕 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 週次導覽 -->
+        <div class="flex items-center bg-white border border-line rounded-xl px-1.5 py-1 shadow-xs">
+          <button id="prev-week-btn" class="p-1.5 rounded-lg hover:bg-paper text-ink transition" title="上一週" aria-label="上一週">
+            ◀
+          </button>
+          <input id="week-date-input" type="date" class="bg-transparent text-xs sm:text-sm font-medium text-ink px-1.5 focus:outline-none cursor-pointer" title="選擇週次日期" />
+          <button id="next-week-btn" class="p-1.5 rounded-lg hover:bg-paper text-ink transition" title="下一週" aria-label="下一週">
+            ▶
+          </button>
+        </div>
+
+        <!-- 複製家長連結（老師模式顯示） -->
+        <button id="copy-parent-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-butter text-butter-dark hover:bg-[#edd9a8] text-xs sm:text-sm font-bold transition shadow-xs active:scale-95">
+          <span>🔗</span>
+          <span>複製家長檢視連結</span>
+        </button>
+
+        <!-- 切換檢視模式預覽按鈕（非網址鎖定時顯示） -->
+        <button id="toggle-mode-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-line text-ink hover:bg-paper text-xs sm:text-sm font-medium transition active:scale-95">
+          <span id="toggle-mode-icon">👀</span>
+          <span id="toggle-mode-text">預覽家長模式</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 計分說明列 -->
+    <div class="bg-sage-light/70 border-t border-line/60">
+      <div class="max-w-5xl mx-auto px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-sage-dark">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold">計分說明：</span>
+          <span class="inline-flex items-center gap-1"><span class="circle-white circle-sm">1</span> = +1 分</span>
+          <span class="inline-flex items-center gap-1"><span class="circle-black circle-sm">3</span> = -3 分</span>
+          <span class="inline-flex items-center gap-1">午休可選：<span class="circle-white circle-sm">3</span> +3分 / <span class="circle-black circle-sm">3</span> -3分</span>
+        </div>
+        <div class="text-[11px] text-muted">
+          <span id="week-range-label">載入週次中...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- 本週總覽卡片（家長手機打開第一眼就能看清！） -->
+    <section class="bg-white rounded-3xl p-4 sm:p-5 border border-line soft-card">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm sm:text-base font-bold text-ink flex items-center gap-1.5">
+          <span>📅</span> 本週每日分數與可使用時間總覽
+        </h2>
+        <span class="text-xs text-muted">點擊星期卡片快速切換</span>
+      </div>
+      <div id="weekly-overview-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+        <!-- 由 JS 動態生成 週一～週五 摘要卡 -->
+      </div>
+    </section>
+
+    <!-- 星期頁籤（手機與電腦皆方便點擊切換） -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="day-tabs">
+      <!-- 由 JS 動態生成 -->
+    </div>
+
+    <!-- 當日主要檢核卡片 -->
+    <section class="bg-white rounded-3xl border border-line soft-card overflow-hidden">
+      <!-- 當日標題與快捷開關 -->
+      <div class="bg-gradient-to-r from-[#F3EFE6] to-[#FAF7F2] px-4 sm:px-6 py-4 border-b border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="current-day-badge" class="w-12 h-12 rounded-2xl bg-sage text-white flex flex-col items-center justify-center font-bold shadow-xs shrink-0">
+            <span class="text-xs leading-none opacity-85">週</span>
+            <span class="text-xl leading-none mt-0.5" id="current-day-char">一</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="current-day-title" class="text-lg font-bold text-ink">星期一檢核表</h3>
+              <span id="current-day-date-text" class="text-xs px-2 py-0.5 rounded-full bg-white border border-line text-muted font-medium"></span>
+              <span id="half-day-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-butter text-butter-dark font-bold">半天</span>
+            </div>
+            <p class="text-xs text-muted mt-0.5" id="current-day-rule-hint">標準級距：27↑(30分) / 19↑(20分) / 12↑(10分)</p>
+          </div>
+        </div>
+
+        <!-- 特殊狀態開關（老師可操作，家長唯讀顯示標籤） -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-violation-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition active:scale-95">
+            <span>🚫</span>
+            <span>違反校規</span>
+          </button>
+          <button id="toggle-missed-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition active:scale-95">
+            <span>🕓</span>
+            <span>16:00未拿板夾記0分</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 當日總結與平板/手機分鐘數即時計算區（置頂醒目） -->
+      <div class="p-4 sm:p-5 bg-[#FCFAF6] border-b border-line">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- 早自修~第七節得分 -->
+          <div class="md:col-span-4 bg-white rounded-2xl p-4 border border-line flex flex-col justify-center">
+            <span class="text-xs text-muted font-medium">早自修～第七堂課（含午休）總分</span>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="summary-score" class="text-3xl sm:text-4xl font-bold text-ink">0</span>
+              <span class="text-sm font-bold text-muted">分</span>
+              <span id="summary-missed-note" class="hidden ml-2 text-xs font-bold text-terracotta bg-terracotta-light px-2 py-0.5 rounded-full">未拿板夾</span>
+            </div>
+          </div>
+
+          <!-- 可使用平板/手機時間（含波浪底線連動） -->
+          <div id="summary-reward-card" class="md:col-span-8 bg-sage-light/60 rounded-2xl p-4 border border-sage/20 flex flex-col justify-center">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <span class="text-xs text-sage-dark font-bold">🎁 今日可使用平板／手機時間</span>
+              <span id="reward-tier-badge" class="text-xs px-2 py-0.5 rounded-full bg-white text-sage-dark font-bold border border-sage/20">計算中</span>
+            </div>
+            <div id="reward-formula-display" class="mt-1.5 text-xl sm:text-2xl font-bold text-ink flex flex-wrap items-baseline gap-x-1.5">
+              <!-- 由 JS 動態填入，含波浪底線 -->
+            </div>
+            <div id="reward-sub-note" class="text-xs text-muted mt-1">
+              <!-- 額外說明 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 課程與檢核項目列表 -->
+      <div id="schedule-container" class="divide-y divide-line">
+        <!-- 由 JS 動態渲染 早自修～第七節 -->
+      </div>
+
+      <!-- 總結下方：額外分鐘區（波浪底線） -->
+      <div class="bg-[#F9F5EC] p-4 sm:p-6 border-t-2 border-dashed border-line">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-lg">✨</span>
+          <h4 class="text-base font-bold text-ink wavy-bonus-sage">總結下方：額外分鐘區</h4>
+          <span class="text-xs text-muted">（加到「+」號後方波浪底線）</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- 維持座位整潔 -->
+          <button id="bonus-tidy-btn" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between active:scale-[0.99]">
+            <div>
+              <div class="font-bold text-ink flex items-center gap-1.5">
+                <span>🪑</span>
+                <span class="wavy-bonus-sage">維持座位整潔</span>
+              </div>
+              <div class="text-xs text-muted mt-1">點擊切換：+5 分鐘 / 未勾選</div>
+            </div>
+            <div id="bonus-tidy-badge" class="px-3 py-1.5 rounded-xl font-bold text-sm">
+              未評
+            </div>
+          </button>
+
+          <!-- 完成值日生工作 -->
+          <button id="bonus-duty-btn" class="w-full text-left p-4 rounded-2xl border-2 transition flex items-center justify-between active:scale-[0.99]">
+            <div>
+              <div class="font-bold text-ink flex items-center gap-1.5">
+                <span>🧹</span>
+                <span class="wavy-bonus-sage">完成值日生工作</span>
+              </div>
+              <div class="text-xs text-muted mt-1">點擊循環：未評 → +5 分鐘 → -5 分鐘</div>
+            </div>
+            <div id="bonus-duty-badge" class="px-3 py-1.5 rounded-xl font-bold text-sm">
+              未評
+            </div>
+          </button>
+        </div>
+
+        <!-- 級距標準對照表 -->
+        <div class="mt-4 bg-white rounded-2xl p-3.5 border border-line">
+          <div class="text-xs font-bold text-muted mb-2 flex items-center justify-between">
+            <span id="tier-table-title">當日分數級距對照</span>
+            <span class="wavy-bonus text-terracotta">波浪底線 = 額外分鐘</span>
+          </div>
+          <div id="tier-table-body" class="flex flex-wrap gap-2 text-xs">
+            <!-- 由 JS 動態填入 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部固定提醒文字與計分說明 -->
+      <div class="bg-[#F2ECE1] px-4 sm:px-6 py-4 border-t border-line text-center space-y-2">
+        <p class="text-xs sm:text-sm font-bold text-terracotta">
+          每天16：00，老師會到四丁前門的櫃子上拿板夾計分，如果當天16：00沒有拿到，點數記為【0】分
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-muted">
+          <span>計分說明：</span>
+          <span class="inline-flex items-center gap-1"><span class="circle-white circle-sm">1</span> = +1 分</span>
+          <span class="inline-flex items-center gap-1"><span class="circle-black circle-sm">3</span> = -3 分</span>
+          <span>（家長連結為唯讀模式，無法修改分數）</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast 通知容器 -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- Firebase & 應用邏輯 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 1. 課表與級距資料定義
+    // ==========================================
+    const DAYS = [
+      { key: 'mon', label: '週一', short: '一', full: '星期一', isHalfDay: false, tiers: [
+        { min: 27, minutes: 30, text: '27分↑：30分鐘+' },
+        { min: 19, minutes: 20, text: '19分↑：20分鐘+' },
+        { min: 12, minutes: 10, text: '12分↑：10分鐘+' },
+      ], lowText: '11分↓：僅能登錄領取' },
+      { key: 'tue', label: '週二', short: '二', full: '星期二', isHalfDay: false, tiers: [
+        { min: 27, minutes: 30, text: '27分↑：30分鐘+' },
+        { min: 19, minutes: 20, text: '19分↑：20分鐘+' },
+        { min: 12, minutes: 10, text: '12分↑：10分鐘+' },
+      ], lowText: '11分↓：僅能登錄領取' },
+      { key: 'wed', label: '週三', short: '三', full: '星期三', isHalfDay: true, tiers: [
+        { min: 14, minutes: 30, text: '14分↑：30分鐘+' },
+        { min: 10, minutes: 20, text: '10分↑：20分鐘+' },
+        { min: 5, minutes: 10, text: '5分↑：10分鐘+' },
+      ], lowText: '4分↓：僅能登錄領取' },
+      { key: 'thu', label: '週四', short: '四', full: '星期四', isHalfDay: false, tiers: [
+        { min: 27, minutes: 30, text: '27分↑：30分鐘+' },
+        { min: 19, minutes: 20, text: '19分↑：20分鐘+' },
+        { min: 12, minutes: 10, text: '12分↑：10分鐘+' },
+      ], lowText: '11分↓：僅能登錄領取' },
+      { key: 'fri', label: '週五', short: '五', full: '星期五', isHalfDay: false, tiers: [
+        { min: 21, minutes: 30, text: '21分↑：30分鐘+' },
+        { min: 15, minutes: 20, text: '15分↑：20分鐘+' },
+        { min: 9, minutes: 10, text: '9分↑：10分鐘+' },
+      ], lowText: '8分↓：僅能登錄領取' },
+    ];
+
+    const MORNING_ITEMS = [
+      { id: 'm1', text: '1.搬椅子', type: 'pos1' },
+      { id: 'm2', text: '2.交作業', type: 'pos1' },
+      { id: 'm3', text: '3.抄聯絡簿', type: 'pos1' },
+      { id: 'm4', text: '4.盡責打掃', type: 'pos1' },
+      { id: 'm5', text: '5.安靜晨讀', type: 'pos1' },
+    ];
+
+    const stdClassItems = (bookName) => [
+      { id: 'c1', text: `打開${bookName}課本`, type: 'pos1' },
+      { id: 'c2', text: '坐在位置上', type: 'pos1' },
+      { id: 'c3', text: '完成課堂任務', type: 'pos1' },
+      { id: 'c4', text: '玩/看禁止物品', type: 'neg3' },
+    ];
+
+    const artClassItems = () => [
+      { id: 'a1', text: '準時上課', type: 'pos1' },
+      { id: 'a2', text: '坐在位置上', type: 'pos1' },
+      { id: 'a3', text: '完成課堂任務', type: 'pos1' },
+      { id: 'a4', text: '玩/看禁止物品', type: 'neg3' },
+    ];
+
+    const peMusicItems = () => [
+      { id: 'p1', text: '準時上課', type: 'pos1' },
+      { id: 'p2', text: '完成課堂任務', type: 'pos1' },
+    ];
+
+    const eLearningItems = () => [
+      { id: 'e1', text: '準時上課', type: 'pos1' },
+      { id: 'e2', text: '完成課堂任務', type: 'pos1' },
+      { id: 'e3', text: '開啟非課堂相關的網頁', type: 'neg3' },
+    ];
+
+    const localLangItems = () => [
+      { id: 'l1', text: '拿本土語課本', type: 'pos1' },
+      { id: 'l2', text: '坐在位置上', type: 'pos1' },
+      { id: 'l3', text: '完成課堂任務', type: 'pos1' },
+      { id: 'l4', text: '玩/看禁止物品', type: 'neg3' },
+    ];
+
+    const noonItems = () => [
+      { id: 'n1', text: '準時服用藥物', type: 'pos1' },
+      { id: 'n2', text: '午休坐在位置上', type: 'pos3' },
+      { id: 'n3', text: '沒有坐在位置上', type: 'neg3' },
+    ];
+
+    const SCHEDULE = {
+      mon: [
+        { key: 'morning', label: '早自修', subject: '晨間常規', teacher: '', items: MORNING_ITEMS },
+        { key: 'p1', label: '第一節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p2', label: '第二節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p3', label: '第三節', subject: '美術', teacher: '蕙如老師', items: artClassItems() },
+        { key: 'p4', label: '第四節', subject: '美術', teacher: '蕙如老師', items: artClassItems() },
+        { key: 'noon', label: '午休', subject: '用藥與午休', teacher: '', items: noonItems() },
+        { key: 'p5', label: '第五節', subject: '數學', teacher: '秀美老師', items: stdClassItems('數學') },
+        { key: 'p6', label: '第六節', subject: '音樂', teacher: '郁雯老師', items: peMusicItems() },
+        { key: 'p7', label: '第七節', subject: '永續', teacher: '秀美老師', items: stdClassItems('指定') },
+      ],
+      tue: [
+        { key: 'morning', label: '早自修', subject: '晨間常規', teacher: '', items: MORNING_ITEMS },
+        { key: 'p1', label: '第一節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p2', label: '第二節', subject: '體育', teacher: '俊富老師', items: peMusicItems() },
+        { key: 'p3', label: '第三節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p4', label: '第四節', subject: '本土語', teacher: '姿吟老師', items: localLangItems() },
+        { key: 'noon', label: '午休', subject: '用藥與午休', teacher: '', items: noonItems() },
+        { key: 'p5', label: '第五節', subject: '數學', teacher: '秀美老師', items: stdClassItems('數學') },
+        { key: 'p6', label: '第六節', subject: '自然', teacher: '宜翰老師', items: stdClassItems('自然') },
+        { key: 'p7', label: '第七節', subject: '自然', teacher: '宜翰老師', items: stdClassItems('自然') },
+      ],
+      wed: [
+        { key: 'morning', label: '早自修', subject: '晨間常規', teacher: '', items: MORNING_ITEMS },
+        { key: 'p1', label: '第一節', subject: '綜合', teacher: '秀美老師', items: stdClassItems('指定') },
+        { key: 'p2', label: '第二節', subject: 'E化', teacher: '榮亮老師', items: eLearningItems() },
+        { key: 'p3', label: '第三節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p4', label: '第四節', subject: '社會', teacher: '秀美老師', items: stdClassItems('社會') },
+      ],
+      thu: [
+        { key: 'morning', label: '早自修', subject: '晨間常規', teacher: '', items: MORNING_ITEMS },
+        { key: 'p1', label: '第一節', subject: '國語', teacher: '秀美老師', items: stdClassItems('國語') },
+        { key: 'p2', label: '第二節', subject: '體育', teacher: '俊富老師', items: peMusicItems() },
+        { key: 'p3', label: '第三節', subject: '數學', teacher: '秀美老師', items: stdClassItems('數學') },
+        { key: 'p4', label: '第四節', subject: '社會', teacher: '秀美老師', items: stdClassItems('社會') },
+        { key: 'noon', label: '午休', subject: '用藥與午休', teacher: '', items: noonItems() },
+        { key: 'p5', label: '第五節', subject: '英語', teacher: '姿妤老師', items: stdClassItems('英語') },
+        { key: 'p6', label: '第六節', subject: '永閱', teacher: '秀美老師', items: stdClassItems('指定') },
+        { key: 'p7', label: '第七節', subject: '健康', teacher: '秀美老師', items: stdClassItems('指定') },
+      ],
+      fri: [
+        { key: 'morning', label: '早自修', subject: '晨間常規', teacher: '', items: MORNING_ITEMS },
+        { key: 'p1', label: '第一節', subject: '彈性', teacher: '秀美老師', items: stdClassItems('指定') },
+        { key: 'p2', label: '第二節', subject: '數學', teacher: '秀美老師', items: stdClassItems('數學') },
+        { key: 'p3', label: '第三節', subject: '英語', teacher: '姿妤老師', items: stdClassItems('英語') },
+        { key: 'p4', label: '第四節', subject: '社會', teacher: '秀美老師', items: stdClassItems('社會') },
+        { key: 'noon', label: '午休', subject: '用藥與午休', teacher: '', items: noonItems() },
+        { key: 'p5', label: '第五節', subject: '自然', teacher: '宜翰老師', items: stdClassItems('自然') },
+      ],
+    };
+
+    // ==========================================
+    // 2. 日期與週次工具函數
+    // ==========================================
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateShort(date) {
+      return `${date.getMonth() + 1}/${date.getDate()}`;
+    }
+
+    // 取得某日期所在週的週一
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0=週日, 1=週一...
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    // 取得當週週一至週五的日期物件
+    function getWeekDates(mondayStr) {
+      const [y, m, d] = mondayStr.split('-').map(Number);
+      const result = {};
+      DAYS.forEach((day, idx) => {
+        const dt = new Date(y, m - 1, d + idx);
+        result[day.key] = dt;
+      });
+      return result;
+    }
+
+    // 取得今天對應的星期 key（週末預設週一）
+    function getTodayDayKey() {
+      const day = new Date().getDay();
+      if (day >= 1 && day <= 5) return DAYS[day - 1].key;
+      return 'mon';
+    }
+
+    // ==========================================
+    // 3. 狀態管理
+    // ==========================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const isParentLocked = urlParams.get('mode') === 'parent';
+
+    let state = {
+      isParentMode: isParentLocked,
+      currentWeekMonday: formatDateISO(getMonday(new Date())),
+      currentDayKey: getTodayDayKey(),
+      weekData: {}, // { mon: { items: {}, violation: false, missed: false, bonusTidy: false, bonusDuty: 0 }, ... }
+    };
+
+    function getDefaultDayData() {
+      return {
+        items: {},       // key: `${periodKey}_${itemId}`, value: 0 | 1 | 3 | -3
+        violation: false,
+        missed: false,
+        bonusTidy: false, // false | true (+5)
+        bonusDuty: 0,     // 0 | 5 | -5
+      };
+    }
+
+    function getDayData(dayKey) {
+      if (!state.weekData[dayKey]) {
+        state.weekData[dayKey] = getDefaultDayData();
+      }
+      return state.weekData[dayKey];
+    }
+
+    // 計算單日分數與獎勵結果
+    function computeDayResult(dayKey) {
+      const dayMeta = DAYS.find((d) => d.key === dayKey);
+      const data = getDayData(dayKey);
+
+      let rawScore = 0;
+      if (data.items) {
+        Object.values(data.items).forEach((val) => {
+          rawScore += Number(val || 0);
+        });
+      }
+
+      const finalScore = data.missed ? 0 : rawScore;
+      const extraMin = (data.bonusTidy ? 5 : 0) + Number(data.bonusDuty || 0);
+
+      if (data.violation) {
+        return {
+          rawScore,
+          finalScore,
+          extraMin,
+          status: 'violation',
+          baseMin: 0,
+          totalMin: 0,
+          tierLabel: '違反校規',
+          shortLabel: '禁止使用',
+        };
+      }
+
+      // 依序比對級距
+      for (const tier of dayMeta.tiers) {
+        if (finalScore >= tier.min) {
+          const totalMin = Math.max(0, tier.minutes + extraMin);
+          return {
+            rawScore,
+            finalScore,
+            extraMin,
+            status: 'ok',
+            baseMin: tier.minutes,
+            totalMin,
+            tierLabel: `${tier.min}分↑`,
+            shortLabel: `${totalMin}分鐘`,
+          };
+        }
+      }
+
+      return {
+        rawScore,
+        finalScore,
+        extraMin,
+        status: 'low',
+        baseMin: 0,
+        totalMin: 0,
+        tierLabel: dayMeta.lowText.split('：')[0],
+        shortLabel: '僅能登錄領取',
+      };
+    }
+
+    // ==========================================
+    // 4. Firebase 雲端即時同步設定
+    // ==========================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeWeek = null;
+    let saveTimer = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    function setSyncStatus(text, colorClass = 'text-muted') {
+      const el = document.getElementById('sync-status');
+      if (el) {
+        el.textContent = text;
+        el.className = `inline-flex items-center gap-1 text-[11px] ${colorClass}`;
+      }
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncStatus('● 單機展示模式', 'text-butter-dark');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        setSyncStatus('● 雲端已連線', 'text-sage-dark');
+        subscribeToWeek(state.currentWeekMonday);
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSyncStatus('● 離線暫存中', 'text-terracotta');
+      }
+    }
+
+    function getWeekDocRef(weekMonday) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'yanchen_checklists', `week_${weekMonday}`);
+    }
+
+    function subscribeToWeek(weekMonday) {
+      if (unsubscribeWeek) {
+        unsubscribeWeek();
+        unsubscribeWeek = null;
+      }
+      if (!db || !currentUser) return;
+
+      setSyncStatus('● 同步中...', 'text-muted');
+      const ref = getWeekDocRef(weekMonday);
+      unsubscribeWeek = onSnapshot(
+        ref,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            state.weekData = data.days || {};
+          } else {
+            state.weekData = {};
+          }
+          setSyncStatus('● 已同步雲端', 'text-sage-dark');
+          renderAll();
+        },
+        (err) => {
+          console.error('Firestore listen error:', err);
+          setSyncStatus('● 讀取失敗', 'text-terracotta');
+        }
+      );
+    }
+
+    function scheduleSave() {
+      if (state.isParentMode || !db || !currentUser) return;
+      setSyncStatus('● 儲存中...', 'text-butter-dark');
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const ref = getWeekDocRef(state.currentWeekMonday);
+          await setDoc(ref, {
+            weekMonday: state.currentWeekMonday,
+            days: state.weekData,
+            updatedAt: new Date().toISOString(),
+          });
+          setSyncStatus('● 已同步雲端', 'text-sage-dark');
+        } catch (err) {
+          console.error('Save error:', err);
+          setSyncStatus('● 儲存失敗', 'text-terracotta');
+          showToast('雲端儲存失敗，請檢查網路連線');
+        }
+      }, 250);
+    }
+
+    // ==========================================
+    // 5. UI 輔助與渲染
+    // ==========================================
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const div = document.createElement('div');
+      div.className = 'toast-anim bg-ink text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap';
+      div.textContent = msg;
+      container.innerHTML = '';
+      container.appendChild(div);
+      setTimeout(() => {
+        if (container.contains(div)) container.removeChild(div);
+      }, 2700);
+    }
+
+    function renderModeHeader() {
+      const badge = document.getElementById('mode-badge');
+      const copyBtn = document.getElementById('copy-parent-btn');
+      const toggleBtn = document.getElementById('toggle-mode-btn');
+      const toggleIcon = document.getElementById('toggle-mode-icon');
+      const toggleText = document.getElementById('toggle-mode-text');
+
+      if (state.isParentMode) {
+        badge.innerHTML = '👀 家長唯讀檢視模式';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-butter text-butter-dark font-bold';
+        copyBtn.classList.add('hidden');
+        if (isParentLocked) {
+          toggleBtn.classList.add('hidden');
+        } else {
+          toggleBtn.classList.remove('hidden');
+          toggleIcon.textContent = '✏️';
+          toggleText.textContent = '返回老師模式';
+        }
+      } else {
+        badge.innerHTML = '✏️ 老師填寫模式';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sage-light text-sage-dark font-bold';
+        copyBtn.classList.remove('hidden');
+        toggleBtn.classList.remove('hidden');
+        toggleIcon.textContent = '👀';
+        toggleText.textContent = '預覽家長模式';
+      }
+    }
+
+    function renderWeekHeader() {
+      const dates = getWeekDates(state.currentWeekMonday);
+      document.getElementById('week-date-input').value = state.currentWeekMonday;
+      document.getElementById('week-range-label').textContent =
+        `週次：${formatDateShort(dates.mon)} (一) ～ ${formatDateShort(dates.fri)} (五)`;
+    }
+
+    function renderWeeklyOverview() {
+      const dates = getWeekDates(state.currentWeekMonday);
+      const grid = document.getElementById('weekly-overview-grid');
+      grid.innerHTML = '';
+
+      DAYS.forEach((day) => {
+        const res = computeDayResult(day.key);
+        const isActive = state.currentDayKey === day.key;
+        const data = getDayData(day.key);
+
+        let badgeClass = 'bg-sage-light text-sage-dark';
+        if (res.status === 'violation') badgeClass = 'bg-terracotta-light text-terracotta';
+        else if (res.status === 'low') badgeClass = 'bg-gray-100 text-muted';
+
+        const card = document.createElement('button');
+        card.className = `flex flex-col items-center p-2 sm:p-3 rounded-2xl border-2 transition text-center active:scale-95 ${
+          isActive
+            ? 'border-sage bg-sage-light/40 shadow-xs'
+            : 'border-line bg-white hover:border-sage/40'
+        }`;
+        card.innerHTML = `
+          <span class="text-xs font-bold ${isActive ? 'text-sage-dark' : 'text-ink'}">${day.label}</span>
+          <span class="text-[10px] text-muted">${formatDateShort(dates[day.key])}</span>
+          <span class="text-lg sm:text-xl font-bold mt-1 ${data.missed ? 'text-terracotta' : 'text-ink'}">${res.finalScore}<span class="text-[10px] font-normal text-muted ml-0.5">分</span></span>
+          <span class="mt-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold leading-tight w-full truncate ${badgeClass}">
+            ${res.status === 'ok' ? res.shortLabel : (res.status === 'violation' ? '禁止' : '領取')}
+          </span>
+        `;
+        card.addEventListener('click', () => {
+          state.currentDayKey = day.key;
+          renderAll();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderDayTabs() {
+      const dates = getWeekDates(state.currentWeekMonday);
+      const tabs = document.getElementById('day-tabs');
+      tabs.innerHTML = '';
+
+      DAYS.forEach((day) => {
+        const isActive = state.currentDayKey === day.key;
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2 rounded-2xl text-sm font-bold whitespace-nowrap transition shrink-0 border ${
+          isActive
+            ? 'bg-sage text-white border-sage shadow-xs'
+            : 'bg-white text-ink border-line hover:bg-sage-light/50'
+        }`;
+        btn.textContent = `${day.label} ${formatDateShort(dates[day.key])}${day.isHalfDay ? ' (半)' : ''}`;
+        btn.addEventListener('click', () => {
+          state.currentDayKey = day.key;
+          renderAll();
+        });
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderCurrentDayCard() {
+      const dayKey = state.currentDayKey;
+      const dayMeta = DAYS.find((d) => d.key === dayKey);
+      const dates = getWeekDates(state.currentWeekMonday);
+      const data = getDayData(dayKey);
+      const res = computeDayResult(dayKey);
+
+      // 標題
+      document.getElementById('current-day-char').textContent = dayMeta.short;
+      document.getElementById('current-day-title').textContent = `${dayMeta.full}檢核表`;
+      document.getElementById('current-day-date-text').textContent = formatDateISO(dates[dayKey]);
+      document.getElementById('half-day-badge').classList.toggle('hidden', !dayMeta.isHalfDay);
+      document.getElementById('current-day-rule-hint').textContent =
+        `標準級距：${dayMeta.tiers.map((t) => `${t.min}↑(${t.minutes}分)`).join(' / ')} / ${dayMeta.lowText}`;
+
+      // 特殊狀態開關
+      const vioBtn = document.getElementById('toggle-violation-btn');
+      const missBtn = document.getElementById('toggle-missed-btn');
+
+      vioBtn.disabled = state.isParentMode;
+      missBtn.disabled = state.isParentMode;
+
+      vioBtn.className = `flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition ${
+        data.violation
+          ? 'bg-terracotta text-white border-terracotta shadow-xs'
+          : 'bg-white text-ink border-line hover:bg-terracotta-light/60'
+      } ${state.isParentMode ? 'opacity-80 cursor-default' : 'active:scale-95 cursor-pointer'}`;
+
+      missBtn.className = `flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition ${
+        data.missed
+          ? 'bg-ink text-white border-ink shadow-xs'
+          : 'bg-white text-ink border-line hover:bg-gray-100'
+      } ${state.isParentMode ? 'opacity-80 cursor-default' : 'active:scale-95 cursor-pointer'}`;
+
+      // 總結分數與獎勵顯示
+      document.getElementById('summary-score').textContent = res.finalScore;
+      document.getElementById('summary-missed-note').classList.toggle('hidden', !data.missed);
+
+      const rewardCard = document.getElementById('summary-reward-card');
+      const tierBadge = document.getElementById('reward-tier-badge');
+      const formulaDisplay = document.getElementById('reward-formula-display');
+      const subNote = document.getElementById('reward-sub-note');
+
+      tierBadge.textContent = res.tierLabel;
+
+      if (res.status === 'violation') {
+        rewardCard.className = 'md:col-span-8 bg-terracotta-light rounded-2xl p-4 border border-terracotta/30 flex flex-col justify-center';
+        tierBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-terracotta text-white font-bold';
+        formulaDisplay.innerHTML = `<span class="text-terracotta">🚫 禁止使用平板／手機</span>`;
+        subNote.textContent = '違反校規，今日不列入額外分鐘加總。';
+      } else if (res.status === 'low') {
+        rewardCard.className = 'md:col-span-8 bg-[#F4F2EE] rounded-2xl p-4 border border-line flex flex-col justify-center';
+        tierBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-white text-muted font-bold border border-line';
+        formulaDisplay.innerHTML = `<span class="text-muted">僅能登錄領取</span>`;
+        subNote.textContent = `未達可玩級距（${dayMeta.lowText}），不加計額外分鐘。`;
+      } else {
+        rewardCard.className = 'md:col-span-8 bg-sage-light/70 rounded-2xl p-4 border border-sage/30 flex flex-col justify-center';
+        tierBadge.className = 'text-xs px-2 py-0.5 rounded-full bg-white text-sage-dark font-bold border border-sage/30';
+
+        const extraText = res.extraMin >= 0 ? `${res.extraMin}分鐘` : `(${res.extraMin})分鐘`;
+        formulaDisplay.innerHTML = `
+          <span>${res.baseMin}分鐘</span>
+          <span class="text-sage-dark">+</span>
+          <span class="wavy-bonus text-terracotta px-0.5">${extraText}</span>
+          <span class="text-muted">=</span>
+          <span class="text-sage-dark text-2xl sm:text-3xl">${res.totalMin} 分鐘</span>
+        `;
+        const tidyPart = data.bonusTidy ? '整潔 +5' : '整潔 0';
+        const dutyPart = data.bonusDuty === 5 ? '值日 +5' : (data.bonusDuty === -5 ? '值日 -5' : '值日 0');
+        subNote.textContent = `額外分鐘明細：${tidyPart}、${dutyPart}`;
+      }
+
+      // 課表項目渲染
+      const container = document.getElementById('schedule-container');
+      container.innerHTML = '';
+      const periods = SCHEDULE[dayKey];
+
+      periods.forEach((period) => {
+        const row = document.createElement('div');
+        row.className = 'p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-start gap-3 hover:bg-[#FCFBF8] transition';
+
+        // 節次小標籤
+        const left = document.createElement('div');
+        left.className = 'md:w-36 shrink-0 flex md:flex-col items-center md:items-start gap-2 md:gap-0.5';
+        left.innerHTML = `
+          <span class="inline-flex items-center px-2.5 py-1 rounded-xl bg-[#F2ECE1] text-ink font-bold text-xs">${period.label}</span>
+          <div class="font-bold text-ink text-sm sm:text-base mt-0.5">${period.subject}</div>
+          ${period.teacher ? `<div class="text-xs text-muted">${period.teacher}</div>` : ''}
+        `;
+
+        // 項目按鈕群
+        const right = document.createElement('div');
+        right.className = 'flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        period.items.forEach((item) => {
+          const itemKey = `${period.key}_${item.id}`;
+          const val = Number(data.items[itemKey] || 0);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = state.isParentMode;
+
+          let iconHtml = '';
+          let statusText = '';
+          let btnStyle = 'bg-white border-line text-ink';
+
+          if (item.type === 'pos1') {
+            iconHtml = `<span class="circle-white">1</span>`;
+            if (val === 1) {
+              btnStyle = 'bg-sage-light border-sage text-sage-dark shadow-xs';
+              statusText = `<span class="text-xs font-bold text-sage-dark">+1</span>`;
+            } else {
+              statusText = `<span class="text-[11px] text-muted/70">未勾</span>`;
+            }
+            btn.addEventListener('click', () => {
+              data.items[itemKey] = val === 1 ? 0 : 1;
+              scheduleSave();
+              renderAll();
+            });
+          } else if (item.type === 'pos3') {
+            iconHtml = `<span class="circle-white">3</span>`;
+            if (val === 3) {
+              btnStyle = 'bg-sage-light border-sage text-sage-dark shadow-xs';
+              statusText = `<span class="text-xs font-bold text-sage-dark">+3</span>`;
+            } else {
+              statusText = `<span class="text-[11px] text-muted/70">未勾</span>`;
+            }
+            btn.addEventListener('click', () => {
+              data.items[itemKey] = val === 3 ? 0 : 3;
+              scheduleSave();
+              renderAll();
+            });
+          } else if (item.type === 'neg3') {
+            iconHtml = `<span class="circle-black">3</span>`;
+            if (val === -3) {
+              btnStyle = 'bg-terracotta-light border-terracotta text-terracotta shadow-xs';
+              statusText = `<span class="text-xs font-bold text-terracotta">-3</span>`;
+            } else {
+              statusText = `<span class="text-[11px] text-muted/70">無</span>`;
+            }
+            btn.addEventListener('click', () => {
+              data.items[itemKey] = val === -3 ? 0 : -3;
+              scheduleSave();
+              renderAll();
+            });
+          }
+
+          btn.className = `w-full px-3.5 py-2.5 rounded-2xl border-2 flex items-center justify-between gap-2 text-left transition ${btnStyle} ${
+            state.isParentMode ? 'cursor-default' : 'cursor-pointer active:scale-[0.98] hover:border-sage/60'
+          }`;
+
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${iconHtml}
+              <span class="text-sm font-medium leading-snug">${item.text}</span>
+            </div>
+            <div class="shrink-0 ml-1">${statusText}</div>
+          `;
+          right.appendChild(btn);
+        });
+
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      });
+
+      // 額外分鐘按鈕
+      const tidyBtn = document.getElementById('bonus-tidy-btn');
+      const tidyBadge = document.getElementById('bonus-tidy-badge');
+      tidyBtn.disabled = state.isParentMode;
+      if (data.bonusTidy) {
+        tidyBtn.className = `w-full text-left p-4 rounded-2xl border-2 border-sage bg-sage-light/70 transition flex items-center justify-between ${state.isParentMode ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer'}`;
+        tidyBadge.className = 'px-3 py-1.5 rounded-xl font-bold text-sm bg-sage text-white';
+        tidyBadge.textContent = '+5 分鐘';
+      } else {
+        tidyBtn.className = `w-full text-left p-4 rounded-2xl border-2 border-line bg-white transition flex items-center justify-between ${state.isParentMode ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer hover:border-sage/50'}`;
+        tidyBadge.className = 'px-3 py-1.5 rounded-xl font-bold text-sm bg-gray-100 text-muted';
+        tidyBadge.textContent = '未評';
+      }
+
+      const dutyBtn = document.getElementById('bonus-duty-btn');
+      const dutyBadge = document.getElementById('bonus-duty-badge');
+      dutyBtn.disabled = state.isParentMode;
+      if (data.bonusDuty === 5) {
+        dutyBtn.className = `w-full text-left p-4 rounded-2xl border-2 border-sage bg-sage-light/70 transition flex items-center justify-between ${state.isParentMode ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer'}`;
+        dutyBadge.className = 'px-3 py-1.5 rounded-xl font-bold text-sm bg-sage text-white';
+        dutyBadge.textContent = '+5 分鐘';
+      } else if (data.bonusDuty === -5) {
+        dutyBtn.className = `w-full text-left p-4 rounded-2xl border-2 border-terracotta bg-terracotta-light transition flex items-center justify-between ${state.isParentMode ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer'}`;
+        dutyBadge.className = 'px-3 py-1.5 rounded-xl font-bold text-sm bg-terracotta text-white';
+        dutyBadge.textContent = '-5 分鐘';
+      } else {
+        dutyBtn.className = `w-full text-left p-4 rounded-2xl border-2 border-line bg-white transition flex items-center justify-between ${state.isParentMode ? 'cursor-default' : 'active:scale-[0.99] cursor-pointer hover:border-sage/50'}`;
+        dutyBadge.className = 'px-3 py-1.5 rounded-xl font-bold text-sm bg-gray-100 text-muted';
+        dutyBadge.textContent = '未評';
+      }
+
+      // 級距表
+      document.getElementById('tier-table-title').textContent = `${dayMeta.full}分數級距對照`;
+      const tierBody = document.getElementById('tier-table-body');
+      tierBody.innerHTML = dayMeta.tiers
+        .map((t) => `<span class="px-2.5 py-1 rounded-xl bg-sage-light/60 text-sage-dark font-medium">${t.text}<span class="wavy-bonus text-terracotta ml-0.5">&nbsp;&nbsp;&nbsp;&nbsp;</span></span>`)
+        .join('') +
+        `<span class="px-2.5 py-1 rounded-xl bg-gray-100 text-muted font-medium">${dayMeta.lowText}</span>` +
+        `<span class="px-2.5 py-1 rounded-xl bg-terracotta-light text-terracotta font-medium">違反校規：禁止使用</span>`;
+    }
+
+    function renderAll() {
+      renderModeHeader();
+      renderWeekHeader();
+      renderWeeklyOverview();
+      renderDayTabs();
+      renderCurrentDayCard();
+    }
+
+    // ==========================================
+    // 6. 事件綁定
+    // ==========================================
+    document.getElementById('prev-week-btn').addEventListener('click', () => {
+      const [y, m, d] = state.currentWeekMonday.split('-').map(Number);
+      const prev = new Date(y, m - 1, d - 7);
+      state.currentWeekMonday = formatDateISO(prev);
+      state.weekData = {};
+      renderAll();
+      subscribeToWeek(state.currentWeekMonday);
+    });
+
+    document.getElementById('next-week-btn').addEventListener('click', () => {
+      const [y, m, d] = state.currentWeekMonday.split('-').map(Number);
+      const next = new Date(y, m - 1, d + 7);
+      state.currentWeekMonday = formatDateISO(next);
+      state.weekData = {};
+      renderAll();
+      subscribeToWeek(state.currentWeekMonday);
+    });
+
+    document.getElementById('week-date-input').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      const [y, m, d] = e.target.value.split('-').map(Number);
+      const mon = getMonday(new Date(y, m - 1, d));
+      state.currentWeekMonday = formatDateISO(mon);
+      state.weekData = {};
+      renderAll();
+      subscribeToWeek(state.currentWeekMonday);
+    });
+
+    document.getElementById('copy-parent-btn').addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'parent');
+      const link = url.toString();
+
+      const ta = document.createElement('textarea');
+      ta.value = link;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製家長檢視連結！傳給家長即可唯讀查看');
+      } catch (e) {
+        showToast('複製失敗，請手動複製網址並加上 ?mode=parent');
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('toggle-mode-btn').addEventListener('click', () => {
+      if (isParentLocked) return;
+      state.isParentMode = !state.isParentMode;
+      renderAll();
+      showToast(state.isParentMode ? '已切換為家長唯讀預覽' : '已返回老師填寫模式');
+    });
+
+    document.getElementById('toggle-violation-btn').addEventListener('click', () => {
+      if (state.isParentMode) return;
+      const data = getDayData(state.currentDayKey);
+      data.violation = !data.violation;
+      scheduleSave();
+      renderAll();
+    });
+
+    document.getElementById('toggle-missed-btn').addEventListener('click', () => {
+      if (state.isParentMode) return;
+      const data = getDayData(state.currentDayKey);
+      data.missed = !data.missed;
+      scheduleSave();
+      renderAll();
+    });
+
+    document.getElementById('bonus-tidy-btn').addEventListener('click', () => {
+      if (state.isParentMode) return;
+      const data = getDayData(state.currentDayKey);
+      data.bonusTidy = !data.bonusTidy;
+      scheduleSave();
+      renderAll();
+    });
+
+    document.getElementById('bonus-duty-btn').addEventListener('click', () => {
+      if (state.isParentMode) return;
+      const data = getDayData(state.currentDayKey);
+      // 循環：0 -> +5 -> -5 -> 0
+      data.bonusDuty = data.bonusDuty === 0 ? 5 : (data.bonusDuty === 5 ? -5 : 0);
+      scheduleSave();
+      renderAll();
+    });
+
+    // 啟動初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      initCloud();
+    });
+  </script>
+</body>
+</html>
