@@ -1218,10 +1218,12 @@
     });
 
     document.getElementById('copy-parent-btn').addEventListener('click', () => {
-      const url = new URL('https://iouaei.github.io/yancheng-checklist/');
+      const url = new URL(window.location.href);
       url.searchParams.set('mode', 'parent');
       if (activeCloudConfig) {
         url.searchParams.set('cfg', encodeConfigForUrl(activeCloudConfig));
+      } else {
+        url.searchParams.delete('cfg');
       }
       const link = url.toString();
 
